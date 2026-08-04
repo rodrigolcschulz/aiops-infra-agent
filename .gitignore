@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+terraform/.terraform/
+terraform/*.tfplan
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Generated demo artifacts
+generated/*
+!generated/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

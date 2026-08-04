@@ -1,0 +1,769 @@
+# AI Infrastructure & Operations Agent
+
+> AI-driven infrastructure automation using local LLMs, multi-agent orchestration, Infrastructure as Code, Kubernetes and AWS.
+
+An experimental **AI Operations platform** designed to assist with provisioning, validating, deploying and monitoring cloud infrastructure through natural language.
+
+The system uses **local LLMs with Ollama**, multi-agent orchestration with **CrewAI**, Infrastructure as Code with **Terraform**, Kubernetes manifests, and an approval-based execution workflow.
+
+The main goal is to explore how AI Agents can be safely integrated into **DevOps, Cloud Engineering and Infrastructure Operations**.
+
+---
+
+## MVP Demo (No-Cost)
+
+This repository now includes a **plan-only** demo flow to avoid AWS cost.
+
+What this demo does:
+
+* Runs a simple agent workflow (Planner, Infra, Security)
+* Uses role-based specialists: Architect, Build and SRE
+* Generates a plan artifact at `generated/infra_plan.txt`
+* Validates Terraform and runs `terraform plan`
+* **Does not run `terraform apply`**
+
+Role model in this MVP:
+
+* Architect: defines infrastructure topology, services and ports
+* Build: defines container image name, tag and registry target
+* SRE: enforces reliability checks and operational guardrails
+
+Run workflow demo:
+
+```powershell
+python -m src.workflow.run_demo
+```
+
+Run Terraform no-cost checks:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\demo-plan.ps1
+```
+
+Do I need AWS account credentials now?
+
+* For this MVP no-cost demo: **No**
+* The flow is plan-only and does not execute apply
+* Example variables are in `.env.example` only for future real execution
+
+When you move to real AWS execution later:
+
+* Copy `.env.example` to `.env`
+* Fill `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
+* Keep `ENABLE_RESOURCES=false` until explicit approval
+* Never commit `.env` to git
+
+Run Nexus local (optional for artifact demo):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\nexus-up.ps1
+```
+
+Stop Nexus local:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\nexus-down.ps1
+```
+
+---
+
+## Kubernetes and Nexus Status
+
+Current implementation:
+
+* Kubernetes manifests are available in `kubernetes/`
+* Namespace, Deployment, Service and HPA are included
+* Nexus is available via `docker-compose.nexus.yml` for local artifact repository demo
+
+Kubernetes files:
+
+```text
+kubernetes/
+├── namespace.yaml
+├── deployment.yaml
+├── service.yaml
+└── hpa.yaml
+```
+
+---
+
+## What IaC Means Here
+
+In this project, **Infrastructure as Code (IaC)** means that infrastructure is defined in versioned files instead of manual clicks in AWS Console.
+
+For this MVP:
+
+* Terraform files under `terraform/` describe desired AWS resources
+* Agent output proposes IaC changes instead of directly calling AWS APIs
+* Validation happens before any deployment action (`fmt`, `validate`, `plan`)
+* Human approval is required before enabling any real apply step
+
+This keeps the flow reproducible, reviewable and safer for AI-assisted operations.
+
+---
+
+## Architecture
+
+```text
+                         ┌──────────────────────┐
+                         │       User           │
+                         │ Natural Language     │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │    Local LLM         │
+                         │      Ollama          │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │      CrewAI          │
+                         │  Agent Orchestration │
+                         └──────────┬───────────┘
+                                    │
+              ┌─────────────────────┼─────────────────────┐
+              │                     │                     │
+              ▼                     ▼                     ▼
+       ┌─────────────┐       ┌─────────────┐       ┌─────────────┐
+       │   Planner   │       │    Infra    │       │   Security  │
+       │    Agent    │       │    Agent    │       │    Agent    │
+       └──────┬──────┘       └──────┬──────┘       └──────┬──────┘
+              │                     │                     │
+              └─────────────────────┼─────────────────────┘
+                                    ▼
+                         ┌──────────────────────┐
+                         │   Infrastructure     │
+                         │      as Code         │
+                         │                      │
+                         │ Terraform + K8s      │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │    Validation        │
+                         │                      │
+                         │ terraform validate   │
+                         │ terraform plan       │
+                         │ security scanning     │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │   Human Approval     │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │         AWS          │
+                         │                      │
+                         │   EKS / Services     │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │   Observability      │
+                         │                      │
+                         │ Prometheus           │
+                         │ Grafana               │
+                         │ Loki                  │
+                         └──────────────────────┘
+```
+
+---
+
+## Example
+
+A user can describe an infrastructure requirement using natural language:
+
+```text
+Deploy a FastAPI application to AWS with Kubernetes,
+PostgreSQL and horizontal autoscaling.
+```
+
+The AI system analyzes the request and creates an infrastructure plan.
+
+```text
+User Request
+     │
+     ▼
+Planner Agent
+     │
+     ├── Infrastructure requirements
+     ├── Application requirements
+     └── Security requirements
+             │
+             ▼
+        Infrastructure Agent
+             │
+             ├── Terraform
+             └── Kubernetes manifests
+                     │
+                     ▼
+               Security Agent
+                     │
+                     ├── IaC validation
+                     └── Security checks
+                             │
+                             ▼
+                       Terraform Plan
+                             │
+                             ▼
+                       Human Approval
+                             │
+                             ▼
+                         AWS Deploy
+```
+
+The agent does **not automatically execute infrastructure changes without validation and approval**.
+
+---
+
+# Agents
+
+## Planner Agent
+
+Responsible for interpreting the user's request and creating an infrastructure plan.
+
+Responsibilities:
+
+* Understand infrastructure requirements
+* Identify required AWS services
+* Determine application dependencies
+* Define deployment strategy
+* Delegate tasks to specialized agents
+
+---
+
+## Infrastructure Agent
+
+Responsible for generating Infrastructure as Code.
+
+Responsibilities:
+
+* Generate Terraform modules
+* Create Kubernetes manifests
+* Configure networking
+* Define compute resources
+* Configure storage
+* Configure application deployment
+
+Example output:
+
+```text
+terraform/
+├── main.tf
+├── variables.tf
+├── outputs.tf
+├── providers.tf
+└── modules/
+    ├── network/
+    ├── eks/
+    └── database/
+
+kubernetes/
+├── deployment.yaml
+├── service.yaml
+├── configmap.yaml
+├── hpa.yaml
+└── ingress.yaml
+```
+
+---
+
+## Security Agent
+
+Reviews the infrastructure generated by the other agents.
+
+Responsibilities:
+
+* Detect insecure configurations
+* Validate Terraform
+* Scan IaC
+* Check Kubernetes configuration
+* Identify exposed secrets
+* Recommend security improvements
+
+Potential tooling:
+
+```text
+Terraform Validate
+Terraform Plan
+Checkov
+tfsec
+Kubernetes validation
+```
+
+---
+
+## Operations Agent
+
+Responsible for infrastructure health and operational analysis.
+
+It can consume:
+
+* Application logs
+* Kubernetes events
+* Metrics
+* Resource utilization
+* Deployment status
+
+Example:
+
+```text
+CPU utilization increased above threshold.
+
+Analysis:
+- Pod replica count is insufficient.
+- HPA configuration is missing.
+- Application is receiving increased traffic.
+
+Recommendation:
+Increase minimum replicas from 2 to 4.
+```
+
+The agent can then propose an IaC change rather than directly modifying production infrastructure.
+
+---
+
+# Infrastructure as Code
+
+The project follows an **IaC-first approach**.
+
+AI Agents do not directly construct infrastructure through arbitrary cloud API calls.
+
+Instead, they generate and modify declarative configuration.
+
+```text
+Natural Language
+       │
+       ▼
+     Agent
+       │
+       ▼
+Terraform / Kubernetes
+       │
+       ▼
+Validation
+       │
+       ▼
+Terraform Plan
+       │
+       ▼
+Approval
+       │
+       ▼
+Apply
+```
+
+This provides:
+
+* Reproducibility
+* Version control
+* Reviewability
+* Auditability
+* Rollback capability
+* Safer AI-driven automation
+
+---
+
+# Observability
+
+The platform is designed around the idea that AI-driven infrastructure needs **observability at both the infrastructure and agent levels**.
+
+### Infrastructure
+
+```text
+Kubernetes
+    │
+    ├── Metrics
+    │      └── Prometheus
+    │
+    ├── Dashboards
+    │      └── Grafana
+    │
+    └── Logs
+           └── Loki
+```
+
+### AI Agent
+
+The system can also track:
+
+* Agent execution time
+* LLM latency
+* Token consumption
+* Tool calls
+* Failed tool calls
+* Agent handoffs
+* Generated infrastructure
+* Validation failures
+* Approval/rejection events
+
+Example:
+
+```text
+Agent Run
+├── Planner
+│   └── 1.8s
+│
+├── Infrastructure Agent
+│   ├── Terraform generation
+│   └── Kubernetes generation
+│
+├── Security Agent
+│   ├── Checkov
+│   └── terraform validate
+│
+└── Approval
+    └── Approved
+```
+
+---
+
+# Human-in-the-Loop
+
+Infrastructure automation can have destructive consequences.
+
+For that reason, the project separates:
+
+```text
+Planning
+   ↓
+Generation
+   ↓
+Validation
+   ↓
+Plan
+   ↓
+Approval
+   ↓
+Execution
+```
+
+The AI can propose changes, but execution can require explicit human approval.
+
+Example:
+
+```text
+⚠ Infrastructure changes detected
+
+Resources to be created:
++ EKS Cluster
++ VPC
++ RDS PostgreSQL
++ Load Balancer
+
+Estimated changes: 14
+
+Terraform plan generated successfully.
+
+Waiting for approval...
+```
+
+---
+
+# Tech Stack
+
+### AI
+
+* Python
+* Ollama
+* Local LLMs
+* CrewAI
+* Prompt Engineering
+* Tool Calling
+* Agent Orchestration
+
+### Cloud
+
+* AWS
+* EKS
+* EC2
+* RDS
+* S3
+* IAM
+* VPC
+
+### Infrastructure
+
+* Terraform
+* Kubernetes
+* Docker
+* Kubernetes Manifests
+
+### Observability
+
+* Prometheus
+* Grafana
+* Loki
+* OpenTelemetry
+
+### Security
+
+* Checkov
+* tfsec
+* IAM policies
+* Kubernetes security validation
+
+### Development
+
+* FastAPI
+* Git
+* GitHub Actions
+* Pytest
+
+---
+
+# Project Structure
+
+```text
+aiops-infrastructure-agent/
+│
+├── agents/
+│   ├── planner.py
+│   ├── infrastructure.py
+│   ├── security.py
+│   └── operations.py
+│
+├── tools/
+│   ├── terraform.py
+│   ├── kubernetes.py
+│   ├── aws.py
+│   └── monitoring.py
+│
+├── crews/
+│   └── infrastructure_crew.py
+│
+├── terraform/
+│   ├── main.tf
+│   ├── variables.tf
+│   └── modules/
+│
+├── kubernetes/
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   ├── ingress.yaml
+│   └── hpa.yaml
+│
+├── monitoring/
+│   ├── prometheus/
+│   ├── grafana/
+│   └── loki/
+│
+├── tests/
+│
+├── docker/
+│
+├── .github/
+│   └── workflows/
+│
+├── main.py
+├── requirements.txt
+└── README.md
+```
+
+---
+
+# Example Workflow
+
+### 1. User request
+
+```text
+Create an environment to run a FastAPI API
+with three replicas and autoscaling.
+```
+
+### 2. Planning
+
+The Planner Agent determines:
+
+```text
+Application:
+FastAPI
+
+Runtime:
+Container
+
+Orchestration:
+Kubernetes
+
+Replicas:
+3
+
+Autoscaling:
+Enabled
+
+Cloud:
+AWS EKS
+```
+
+### 3. IaC generation
+
+The Infrastructure Agent creates:
+
+```text
+Terraform
++
+Docker configuration
++
+Kubernetes manifests
+```
+
+### 4. Security validation
+
+The Security Agent checks:
+
+```text
+✓ Terraform syntax
+✓ IAM configuration
+✓ Kubernetes manifests
+✓ Container configuration
+✓ Secrets handling
+```
+
+### 5. Infrastructure plan
+
+```text
+terraform plan
+```
+
+### 6. Human approval
+
+```text
+Infrastructure plan ready.
+
+Approve deployment? [y/N]
+```
+
+### 7. Deployment
+
+After approval:
+
+```text
+terraform apply
+kubectl apply
+```
+
+### 8. Monitoring
+
+The Operations Agent monitors the environment and can identify operational problems.
+
+---
+
+# Goals
+
+This project explores the use of **Generative AI and autonomous agents for Infrastructure Engineering**, with emphasis on:
+
+* AI-assisted Infrastructure as Code
+* Multi-agent systems
+* Local LLM execution
+* Cloud automation
+* Kubernetes operations
+* Infrastructure validation
+* Security
+* Observability
+* Human-in-the-loop workflows
+* Safe AI automation
+
+---
+
+# Roadmap
+
+## Phase 1 — Foundation
+
+* [x] Python project structure
+* [ ] Ollama integration
+* [ ] CrewAI agents
+* [ ] Basic infrastructure planner
+* [ ] Terraform generation
+
+## Phase 2 — Kubernetes
+
+* [ ] Kubernetes manifest generation
+* [ ] Docker image generation
+* [ ] Deployment automation
+* [ ] Service configuration
+* [ ] HPA generation
+
+## Phase 3 — AWS
+
+* [ ] AWS authentication
+* [ ] VPC provisioning
+* [ ] EKS provisioning
+* [ ] RDS provisioning
+* [ ] IAM configuration
+
+## Phase 4 — Safety
+
+* [ ] Terraform validate
+* [ ] Terraform plan
+* [ ] Checkov
+* [ ] Security Agent
+* [ ] Human approval workflow
+* [ ] Audit logs
+
+## Phase 5 — Observability
+
+* [ ] Prometheus
+* [ ] Grafana
+* [ ] Loki
+* [ ] OpenTelemetry
+* [ ] Agent execution metrics
+* [ ] LLM latency tracking
+* [ ] Token usage tracking
+
+## Phase 6 — Autonomous Operations
+
+* [ ] Incident detection
+* [ ] Log analysis
+* [ ] Root cause analysis
+* [ ] Infrastructure recommendations
+* [ ] Automatic PR generation
+* [ ] GitOps workflow
+
+---
+
+# Design Principles
+
+### AI proposes, Infrastructure as Code executes.
+
+The AI Agent should not become an uncontrolled administrator.
+
+Instead:
+
+```text
+AI
+ ↓
+Plan
+ ↓
+IaC
+ ↓
+Validation
+ ↓
+Review
+ ↓
+Execution
+```
+
+This makes AI-driven infrastructure automation more **reproducible, auditable and controllable**.
+
+---
+
+# Disclaimer
+
+This repository is an experimental and educational project focused on AI Agents, Cloud Infrastructure and AIOps.
+
+It should not be used to provision production infrastructure without appropriate security reviews, access controls, testing and operational safeguards.
+
+---
+
+## Author
+
+**Rodrigo Lacerda Carvalho Schulz**
+
+AI Engineer / Data Engineer
+
+Interests:
+
+`AI Agents` · `LLMs` · `RAG` · `MCP` · `Cloud` · `Data Engineering` · `MLOps` · `AIOps`
