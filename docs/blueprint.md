@@ -259,5 +259,7 @@ A Fase 1 foi iniciada com:
 - cliente Loki read-only para consultas LogQL.
 - cliente Jaeger read-only para traces por servico e janela temporal.
 - logs e traces opcionais anexados ao mesmo incidente estruturado.
+- Compose local com Prometheus, Grafana, Loki, Promtail, Jaeger e cAdvisor.
+- datasources do Grafana provisionados para a stack local.
 
-O proximo incremento e adicionar correlacao temporal e regras de anomalia para transformar as evidencias em hipoteses priorizadas, mantendo qualquer remediacao em `dry_run`.
+O proximo incremento e adicionar uma aplicacao demo instrumentada e regras de correlacao temporal/anomalia, para transformar telemetria real de aplicacao em hipoteses priorizadas. Qualquer remediacao continua em `dry_run`.

@@ -699,57 +699,56 @@ This project explores the use of **Generative AI and autonomous agents for Infra
 
 # Roadmap
 
-## Phase 1 — Foundation
+O roadmap abaixo reflete o estado executavel do repositorio. O detalhamento de arquitetura e criterios de aceite esta em [docs/blueprint.md](docs/blueprint.md).
 
-* [x] Python project structure
-* [ ] Ollama integration
-* [ ] CrewAI agents
-* [ ] Basic infrastructure planner
-* [ ] Terraform generation
+## Fase 0 — Fundacao local
 
-## Phase 2 — Kubernetes
+* [x] Estrutura Python e workflow de planejamento
+* [x] Schemas de evidencia, incidente e acao
+* [x] Adaptador configuravel para Ollama
+* [x] Auditoria de execucoes em JSONL
+* [x] Testes unitarios sem dependencia externa
 
-* [ ] Kubernetes manifest generation
-* [ ] Docker image generation
-* [ ] Deployment automation
-* [ ] Service configuration
-* [ ] HPA generation
+## Fase 1 — SRE e observabilidade local
 
-## Phase 3 — AWS
+* [x] Manifests Kubernetes de exemplo
+* [x] Ferramentas Kubernetes read-only
+* [x] Consulta segura de runbooks
+* [x] Cliente Prometheus read-only
+* [x] Clientes Loki e Jaeger read-only
+* [x] Diagnostico SRE com evidencias e acao `dry_run`
+* [x] Compose local com Prometheus, Grafana, Loki, Promtail, Jaeger e cAdvisor
+* [ ] Aplicacao demo instrumentada com metricas, logs e traces de negocio
+* [ ] Correlacao temporal e deteccao de anomalias
 
-* [ ] AWS authentication
-* [ ] VPC provisioning
-* [ ] EKS provisioning
-* [ ] RDS provisioning
-* [ ] IAM configuration
+## Fase 2 — AIOps assistido
 
-## Phase 4 — Safety
+* [ ] Traducao controlada de linguagem natural para PromQL e LogQL
+* [ ] Alertas preditivos de saturacao
+* [ ] Dashboards de incidente gerados pelo agente
+* [ ] Priorizacao de hipoteses por evidencia e confianca
+* [ ] Post-mortem estruturado
 
-* [ ] Terraform validate
-* [ ] Terraform plan
-* [ ] Checkov
-* [ ] Security Agent
-* [ ] Human approval workflow
-* [ ] Audit logs
+## Fase 3 — IaC e cloud
 
-## Phase 5 — Observability
+* [x] Terraform fmt, validate e plan sem apply
+* [x] VPC e Security Group declarados em modo opt-in
+* [ ] Provider AWS usando Profile/SSO ou cadeia padrao de credenciais
+* [ ] Subnets, compute, load balancer e IAM
+* [ ] EKS e RDS opcionais
+* [ ] Consultas cloud read-only
+* [ ] Proposta de diff ou PR antes de qualquer apply
 
-* [ ] Prometheus
-* [ ] Grafana
-* [ ] Loki
-* [ ] OpenTelemetry
-* [ ] Agent execution metrics
-* [ ] LLM latency tracking
-* [ ] Token usage tracking
+## Fase 4 — Seguranca e operacao assistida
 
-## Phase 6 — Autonomous Operations
-
-* [ ] Incident detection
-* [ ] Log analysis
-* [ ] Root cause analysis
-* [ ] Infrastructure recommendations
-* [ ] Automatic PR generation
-* [ ] GitOps workflow
+* [x] Guardrails de aprovacao humana no fluxo atual
+* [x] Politica de nao executar apply automaticamente
+* [x] Auditoria basica de eventos
+* [ ] Checkov, Trivy e OPA integrados
+* [ ] ChatOps ou API
+* [ ] Fila de aprovacao com expiracao
+* [ ] GitOps e rollback verificado
+* [ ] Auto-remediacao limitada e explicitamente autorizada
 
 ---
 
