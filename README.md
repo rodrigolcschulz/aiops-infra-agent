@@ -79,8 +79,50 @@ Subir observabilidade local sem AWS:
 powershell -ExecutionPolicy Bypass -File .\scripts\observability-up.ps1
 ```
 
+Rodar a demo diretamente com Docker Compose:
+
+```powershell
+docker compose -f .\docker-compose.observability.yml build
+docker compose -f .\docker-compose.observability.yml up -d
+docker compose -f .\docker-compose.observability.yml ps
+```
+
+O `build` constroi a imagem local de `demo-app`. Na primeira subida, o Docker tambem baixa as imagens da stack de observabilidade. Para acompanhar os logs:
+
+```powershell
+docker compose -f .\docker-compose.observability.yml logs -f demo-app
+```
+
+Gerar trafego para a demo:
+
+```powershell
+Invoke-WebRequest http://localhost:8000/health
+Invoke-WebRequest http://localhost:8000/
+Invoke-WebRequest http://localhost:8000/fail -SkipHttpErrorCheck
+Invoke-WebRequest http://localhost:8000/slow
+```
+
+O endpoint de metricas pode ser verificado diretamente:
+
+```powershell
+Invoke-WebRequest http://localhost:8000/metrics
+```
+
+Parar os containers sem remover volumes:
+
+```powershell
+docker compose -f .\docker-compose.observability.yml down
+```
+
+Remover tambem os volumes locais da demo:
+
+```powershell
+docker compose -f .\docker-compose.observability.yml down -v
+```
+
 Servicos locais:
 
+* Demo app: `http://localhost:8000`
 * Grafana: `http://localhost:3000` (`admin` / `admin` apenas para demo)
 * Prometheus: `http://localhost:9090`
 * Loki: `http://localhost:3100`
@@ -93,6 +135,18 @@ powershell -ExecutionPolicy Bypass -File .\scripts\observability-down.ps1
 ```
 
 Essa stack coleta metricas do Prometheus e cAdvisor, logs dos containers via Promtail/Loki e deixa Jaeger pronto para traces OTLP. Ela nao cria recursos AWS.
+
+Roteiro rapido da demo MVP:
+
+```powershell
+Invoke-WebRequest http://localhost:8000/health
+Invoke-WebRequest http://localhost:8000/
+Invoke-WebRequest http://localhost:8000/fail -SkipHttpErrorCheck
+Invoke-WebRequest http://localhost:8000/slow
+Invoke-WebRequest http://localhost:8000/metrics
+```
+
+Depois, consulte `demo_http_requests_total` no Prometheus ou abra o datasource Prometheus no Grafana. Os logs JSON da aplicacao ficam disponiveis no datasource Loki.
 
 ---
 
@@ -718,7 +772,8 @@ O roadmap abaixo reflete o estado executavel do repositorio. O detalhamento de a
 * [x] Clientes Loki e Jaeger read-only
 * [x] Diagnostico SRE com evidencias e acao `dry_run`
 * [x] Compose local com Prometheus, Grafana, Loki, Promtail, Jaeger e cAdvisor
-* [ ] Aplicacao demo instrumentada com metricas, logs e traces de negocio
+* [x] Aplicacao demo com metricas e logs de negocio
+* [ ] Traces de negocio enviados ao Jaeger
 * [ ] Correlacao temporal e deteccao de anomalias
 
 ## Fase 2 — AIOps assistido

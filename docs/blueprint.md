@@ -261,5 +261,7 @@ A Fase 1 foi iniciada com:
 - logs e traces opcionais anexados ao mesmo incidente estruturado.
 - Compose local com Prometheus, Grafana, Loki, Promtail, Jaeger e cAdvisor.
 - datasources do Grafana provisionados para a stack local.
+- aplicacao demo local com endpoints de saude, falha controlada, latencia e metricas Prometheus.
+- logs JSON da aplicacao coletados pelo Promtail/Loki.
 
-O proximo incremento e adicionar uma aplicacao demo instrumentada e regras de correlacao temporal/anomalia, para transformar telemetria real de aplicacao em hipoteses priorizadas. Qualquer remediacao continua em `dry_run`.
+O proximo incremento e enviar traces de negocio ao Jaeger e adicionar regras de correlacao temporal/anomalia, para transformar telemetria real de aplicacao em hipoteses priorizadas. Qualquer remediacao continua em `dry_run`.

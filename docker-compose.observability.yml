@@ -1,4 +1,12 @@
 services:
+  demo-app:
+    build:
+      context: ./demo
+    container_name: aiops-demo-app
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus:v3.5.0
     container_name: aiops-prometheus
@@ -53,7 +61,7 @@ services:
     restart: unless-stopped
 
   jaeger:
-    image: jaegertracing/all-in-one:1.73
+    image: jaegertracing/all-in-one:1.73.0
     container_name: aiops-jaeger
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
