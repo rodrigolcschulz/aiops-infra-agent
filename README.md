@@ -8,6 +8,14 @@ The system uses **local LLMs with Ollama**, multi-agent orchestration with **Cre
 
 The main goal is to explore how AI Agents can be safely integrated into **DevOps, Cloud Engineering and Infrastructure Operations**.
 
+## Blueprint de evolucao
+
+O planejamento para evoluir este demo para um Nexus AIOps com LLM local esta documentado em [docs/blueprint.md](docs/blueprint.md).
+
+O blueprint organiza os objetivos de SRE, AIOps, observabilidade e cloud, define os contratos de evidencias, incidentes e acoes, e estabelece um roadmap com guardrails e criterios de aceite. Os arquivos em `labs/` sao usados como referencia de casos de uso, nao como dependencias de runtime.
+
+O proximo incremento planejado e a Fase 0: adaptador Ollama, schemas estruturados e auditoria de execucao, sem chamadas cloud ou alteracoes no cluster.
+
 ---
 
 ## MVP Demo (No-Cost)
@@ -64,6 +72,27 @@ Stop Nexus local:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\nexus-down.ps1
 ```
+
+Subir observabilidade local sem AWS:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\observability-up.ps1
+```
+
+Servicos locais:
+
+* Grafana: `http://localhost:3000` (`admin` / `admin` apenas para demo)
+* Prometheus: `http://localhost:9090`
+* Loki: `http://localhost:3100`
+* Jaeger: `http://localhost:16686`
+
+Parar observabilidade local:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\observability-down.ps1
+```
+
+Essa stack coleta metricas do Prometheus e cAdvisor, logs dos containers via Promtail/Loki e deixa Jaeger pronto para traces OTLP. Ela nao cria recursos AWS.
 
 ---
 
