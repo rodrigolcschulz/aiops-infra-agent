@@ -778,7 +778,7 @@ O roadmap abaixo reflete o estado executavel do repositorio. O detalhamento de a
 
 ## Fase 2 — AIOps assistido
 
-* [ ] Traducao controlada de linguagem natural para PromQL e LogQL
+* [x] Traducao controlada de linguagem natural para PromQL e LogQL
 * [ ] Alertas preditivos de saturacao
 * [ ] Dashboards de incidente gerados pelo agente
 * [ ] Priorizacao de hipoteses por evidencia e confianca

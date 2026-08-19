@@ -5,6 +5,11 @@ services:
     container_name: aiops-demo-app
     ports:
       - "8000:8000"
+    environment:
+      OTEL_SERVICE_NAME: aiops-demo-app
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+    depends_on:
+      - jaeger
     restart: unless-stopped
 
   prometheus:
